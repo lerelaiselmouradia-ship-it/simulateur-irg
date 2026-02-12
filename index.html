@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Calculateur IRG – Revenus Fonciers | Le Relais El Mouradia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+body {margin:0;font-family:'Segoe UI',Arial,sans-serif;background:#f4f6f8;color:#1f2937;}
+header {background:url('Calculateur IRG.png') center/cover no-repeat;color:#0f2a44;padding:90px 20px;}
+header .overlay {max-width:1100px;margin:auto;background:rgba(255,255,255,0.85);padding:40px;border-radius:20px;}
+header h1 {margin:0;font-size:38px;letter-spacing:1px;}
+header h2 {margin-top:10px;font-weight:600;color:#1e3a8a;}
+section.hero {padding:40px 20px;text-align:center;background:white;}
+.hero p {max-width:800px;margin:10px auto;font-size:18px;}
+.features {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;max-width:1000px;margin:30px auto;}
+.feature {background:#eef2ff;padding:20px;border-radius:16px;}
+.calculator {max-width:650px;margin:50px auto;background:white;padding:30px;border-radius:20px;box-shadow:0 10px 25px rgba(0,0,0,.1);}
+.calculator h3 {text-align:center;color:#1e40af;font-size:26px;}
+label {font-weight:600;}
+input,select {width:100%;padding:12px;margin:10px 0 20px;font-size:16px;border-radius:10px;border:1px solid #cbd5e1;}
+.results {background:#ecfeff;padding:20px;border-radius:16px;}
+footer {background:#0f2a44;color:white;text-align:center;padding:25px;font-size:14px;}
+.small {font-size:12px;color:#475569;margin-top:10px;}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="overlay">
+<h1>CALCULATEUR IRG – FONCIER</h1>
+<h2>Le Relais El Mouradia</h2>
+<p>Outil conforme aux règles fiscales DGI (G01 / G51)</p>
+</div>
+</header>
+
+<section class="hero">
+<p>Simulateur officiel des impôts sur les revenus locatifs en Algérie.</p>
+
+<div class="features">
+<div class="feature"><strong>≤ 1 800 000 DA / an</strong><br>Impôt libératoire (G51)</div>
+<div class="feature"><strong>> 1 800 000 DA / an</strong><br>IRG progressif (G01)</div>
+<div class="feature"><strong>Résultat clair</strong><br>Net réel</div>
+</div>
+</section>
+
+<section class="calculator">
+<h3>Calculateur IRG Foncier</h3>
+
+<label>Loyer mensuel (DZD)</label>
+<input type="number" id="loyer" oninput="calculer()">
+
+<label>Usage du bien</label>
+<select id="usage" onchange="calculer()">
+<option value="habitation">Habitation</option>
+<option value="commercial">Commercial</option>
+<option value="agricole">Agricole</option>
+</select>
+
+<div class="results" id="results" style="display:none;">
+<p><strong>Revenu annuel :</strong> <span id="annuel"></span></p>
+<p><strong>G51 :</strong> <span id="g51"></span></p>
+<p><strong>G01 :</strong> <span id="g01"></span></p>
+<hr>
+<p><strong>Impôt mensuel :</strong> <span id="mensuel"></span></p>
+<p><strong>Net mensuel :</strong> <span id="net"></span></p>
+</div>
+</section>
+
+<footer>
+© Le Relais El Mouradia – Calculateur IRG Foncier
+</footer>
+
+<script>
+function calculer(){
+let loyer=parseFloat(document.getElementById('loyer').value);
+let usage=document.getElementById('usage').value;
+if(!loyer||loyer<=0)return;
+let annuel=loyer*12,g01=0,g51=0,total=0;
+let taux=usage==='commercial'?0.15:usage==='agricole'?0.10:0.07;
+if(annuel<=1800000){g51=annuel*taux;total=g51;}
+else{
+if(annuel<=240000)g01=0;
+else if(annuel<=480000)g01=(annuel-240000)*0.23;
+else if(annuel<=960000)g01=55200+(annuel-480000)*0.27;
+else if(annuel<=1920000)g01=184800+(annuel-960000)*0.30;
+else if(annuel<=3840000)g01=472800+(annuel-1920000)*0.33;
+else g01=1106400+(annuel-3840000)*0.35;
+g51=annuel*0.07;total=Math.max(0,g01-g51);
+}
+document.getElementById('results').style.display='block';
+document.getElementById('annuel').innerText=annuel.toLocaleString();
+document.getElementById('g51').innerText=g51.toLocaleString();
+document.getElementById('g01').innerText=g01.toLocaleString();
+document.getElementById('mensuel').innerText=(total/12).toLocaleString();
+document.getElementById('net').innerText=(loyer-total/12).toLocaleString();
+}
+</script>
+
+</body>
+</html>
